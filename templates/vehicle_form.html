@@ -1,0 +1,47 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <h1 class="h4 mb-3">{{ vehicle and 'Editar vehículo' or 'Nuevo vehículo' }}</h1>
+
+        <form method="post" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Placa</label>
+              <input type="text" name="license_plate" value="{{ vehicle.license_plate if vehicle else form.license_plate or '' }}" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Ubicación</label>
+              <input type="text" name="location" value="{{ vehicle.location if vehicle else form.location or '' }}" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Marca</label>
+              <input type="text" name="brand" value="{{ vehicle.brand if vehicle else form.brand or '' }}" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Modelo</label>
+              <input type="text" name="model" value="{{ vehicle.model if vehicle else form.model or '' }}" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Estado</label>
+              <select name="status" class="form-select">
+                {% set selected_status = vehicle.status if vehicle else form.status or 'In stock' %}
+                {% for option in ['In stock', 'Released', 'In transit', 'Hold'] %}
+                <option value="{{ option }}" {% if selected_status == option %}selected{% endif %}>{{ option }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-4 d-flex justify-content-between">
+            <a class="btn btn-outline-secondary" href="{{ url_for('vehicles.list_vehicles') }}">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Guardar vehículo</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

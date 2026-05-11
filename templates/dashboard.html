@@ -1,0 +1,65 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="py-3">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h1 class="h3 mb-1">Tablero de control</h1>
+      <p class="text-muted">Resumen rápido de ingresos, salidas y vehículos en stock.</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <h6 class="text-uppercase text-muted">Vehículos totales</h6>
+          <h2 class="display-6">{{ total_vehicles }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <h6 class="text-uppercase text-muted">En stock</h6>
+          <h2 class="display-6 text-success">{{ vehicles_in_stock }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <h6 class="text-uppercase text-muted">Ingresos hoy</h6>
+          <h2 class="display-6 text-primary">{{ entries_today }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <h6 class="text-uppercase text-muted">Salidas hoy</h6>
+          <h2 class="display-6 text-danger">{{ exits_today }}</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-4">
+    <div class="col-lg-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <h5 class="card-title mb-3">Bienvenido a MOSAICO</h5>
+          <p class="card-text text-muted">Utiliza este panel para monitorear el stock vehicular, registrar movimientos y validar facturas con trazabilidad completa.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0 bg-primary text-white h-100">
+        <div class="card-body">
+          <h5 class="card-title">Proceso judicial simplificado</h5>
+          <p class="card-text">Registra cada entrada y salida con ubicación, luego cruza esos datos con los comprobantes de facturación.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

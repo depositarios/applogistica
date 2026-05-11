@@ -1,0 +1,120 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="mb-4 d-flex align-items-center justify-content-between">
+  <div>
+    <h1 class="h3">Movimientos de vehículos</h1>
+    <p class="text-muted">Registra entradas y salidas con notas y ubicación para cada movimiento.</p>
+  </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-body">
+    <form method="post" class="row g-3">
+      <input type="hidden" name="vehicle_id" value="{{ form.vehicle_id or (selected_vehicle.id if selected_vehicle else '') }}">
+
+      <div class="col-md-4">
+        <label class="form-label">Matrícula</label>
+        <input list="vehiclesList" name="license_plate" value="{{ form.license_plate or (selected_vehicle.license_plate if selected_vehicle else '') }}" class="form-control" required autocomplete="off">
+        <datalist id="vehiclesList">
+          {% for vehicle in vehicles %}
+          <option value="{{ vehicle.license_plate }}">{{ vehicle.brand }} {{ vehicle.model }}</option>
+          {% endfor %}
+        </datalist>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Marca</label>
+        <input type="text" name="brand" value="{{ form.brand or (selected_vehicle.brand if selected_vehicle else '') }}" class="form-control" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Modelo</label>
+        <input type="text" name="model" value="{{ form.model or (selected_vehicle.model if selected_vehicle else '') }}" class="form-control" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Tipo</label>
+        <select name="type" class="form-select" required>
+          <option value="entry" {% if request.form.type == 'entry' %}selected{% endif %}>Entrada</option>
+          <option value="exit" {% if request.form.type == 'exit' %}selected{% endif %}>Salida</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Fecha</label>
+        <input type="datetime-local" name="date" class="form-control" value="{{ request.form.date or '' }}" required>
+      </div>
+      <div class="col-md-2 d-grid align-self-end">
+        <button type="submit" class="btn btn-primary">Registrar</button>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Notas</label>
+        <textarea name="notes" class="form-control" rows="2">{{ request.form.notes or '' }}</textarea>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="table-responsive shadow-sm rounded">
+  <table class="table table-hover mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>Fecha</th>
+        <th>Vehículo</th>
+        <th>Tipo</th>
+        <th>Ubicación</th>
+        <th>Notas</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for movement in movements %}
+      <tr>
+        <td>{{ movement.date.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>{{ movement.vehicle.license_plate }}<br><small class="text-muted">{{ movement.vehicle.brand }} {{ movement.vehicle.model }}</small></td>
+        <td>{{ movement.type|capitalize }}</td>
+        <td>{{ movement.location }}</td>
+        <td>{{ movement.notes or '—' }}</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="5" class="text-center text-muted py-4">No hay movimientos registrados.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const vehicles = [
+    {% for vehicle in vehicles %}
+    {
+      id: {{ vehicle.id }},
+      license_plate: {{ vehicle.license_plate|tojson }},
+      brand: {{ vehicle.brand|tojson }},
+      model: {{ vehicle.model|tojson }}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ];
+
+  const plateInput = document.querySelector('[name="license_plate"]');
+  const brandInput = document.querySelector('[name="brand"]');
+  const modelInput = document.querySelector('[name="model"]');
+  const vehicleIdInput = document.querySelector('[name="vehicle_id"]');
+
+  function updateVehicleFields() {
+    const plate = plateInput.value.trim().toUpperCase();
+    const selected = vehicles.find(v => v.license_plate.toUpperCase() === plate);
+    if (selected) {
+      brandInput.value = selected.brand;
+      modelInput.value = selected.model;
+      vehicleIdInput.value = selected.id;
+    } else {
+      vehicleIdInput.value = '';
+    }
+  }
+
+  if (plateInput) {
+    plateInput.addEventListener('input', updateVehicleFields);
+    updateVehicleFields();
+  }
+</script>
+{% endblock %}

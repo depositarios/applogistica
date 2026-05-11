@@ -1,0 +1,109 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h1 class="h3">Reportes de movimientos</h1>
+    <p class="text-muted">Filtra movimientos diarios, semanales o mensuales y visualiza tendencias.</p>
+  </div>
+  <div>
+    <a class="btn btn-outline-secondary me-2" href="{{ url_for('reports.reports', period='daily') }}">Diario</a>
+    <a class="btn btn-outline-secondary me-2" href="{{ url_for('reports.reports', period='weekly') }}">Semanal</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('reports.reports', period='monthly') }}">Mensual</a>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <h6 class="text-uppercase text-muted">Movimientos</h6>
+        <h2 class="display-6">{{ movements|length }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <h6 class="text-uppercase text-muted">Entradas</h6>
+        <h2 class="display-6 text-primary">{{ total_by_type.entries }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <h6 class="text-uppercase text-muted">Salidas</h6>
+        <h2 class="display-6 text-danger">{{ total_by_type.exits }}</h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-body">
+    <canvas id="movementChart" height="120"></canvas>
+  </div>
+</div>
+
+<div class="table-responsive shadow-sm rounded">
+  <table class="table table-hover mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>Fecha</th>
+        <th>Vehículo</th>
+        <th>Tipo</th>
+        <th>Ubicación</th>
+        <th>Notas</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for movement in movements %}
+      <tr>
+        <td>{{ movement.date.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>{{ movement.vehicle.license_plate }}</td>
+        <td>{{ movement.type|capitalize }}</td>
+        <td>{{ movement.location }}</td>
+        <td>{{ movement.notes or '—' }}</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="5" class="text-center text-muted py-4">No se encontraron movimientos.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const ctx = document.getElementById('movementChart');
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: {{ chart_labels|tojson }},
+        datasets: [
+          {
+            label: 'Entradas',
+            data: {{ chart_entries|tojson }},
+            backgroundColor: 'rgba(54, 162, 235, 0.7)'
+          },
+          {
+            label: 'Salidas',
+            data: {{ chart_exits|tojson }},
+            backgroundColor: 'rgba(255, 99, 132, 0.7)'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

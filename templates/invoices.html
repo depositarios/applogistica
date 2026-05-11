@@ -1,0 +1,47 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h1 class="h3">Facturas</h1>
+    <p class="text-muted">Valida facturas con los movimientos registrados y detecta diferencias.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('invoices.new_invoice') }}">Nueva factura</a>
+</div>
+
+<div class="table-responsive shadow-sm rounded">
+  <table class="table table-hover mb-0 align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>Fecha</th>
+        <th>Ubicación</th>
+        <th>Monto</th>
+        <th>Movimientos</th>
+        <th>Esperado</th>
+        <th>Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for invoice, validation in invoice_validations %}
+      <tr>
+        <td>{{ invoice.date.strftime('%Y-%m-%d') }}</td>
+        <td>{{ invoice.location }}</td>
+        <td>${{ '%.2f'|format(invoice.amount) }}</td>
+        <td>{{ validation.movement_count }}</td>
+        <td>${{ '%.2f'|format(validation.expected_amount) }}</td>
+        <td>
+          {% if validation.status == 'OK' %}
+            <span class="badge bg-success">OK</span>
+          {% else %}
+            <span class="badge bg-danger">Diferencia</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="6" class="text-center text-muted py-4">No hay facturas registradas.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
